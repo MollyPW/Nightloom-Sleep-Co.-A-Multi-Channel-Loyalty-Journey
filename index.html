@@ -6,14 +6,14 @@
 <title>From one-time headset buyer to subscribed Sleeper</title>
 <meta name="description" content="A portfolio design exercise: the Salesforce Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
 <meta property="og:title" content="From one-time headset buyer to subscribed Sleeper">
-<meta property="og:description" content="A portfolio design exercise: the Salesforce Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
+<meta property="og:description" content="A portfolio exercise: the Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mollypw.com/assets/images/nightloom-header.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="From one-time headset buyer to subscribed Sleeper">
-<meta name="twitter:description" content="A portfolio design exercise: the Salesforce Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
+<meta name="twitter:description" content="A portfolio exercise: the Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
 <meta name="twitter:image" content="https://mollypw.com/assets/images/nightloom-header.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -105,11 +105,13 @@
 
   <div class="eyebrow">Marketing operations · multi-channel journey design</div>
   <h1>From one-time headset buyer<br>to subscribed Sleeper</h1>
-  <div class="standfirst">Nightloom Sleep Co. sells premium sleep technology and calls its customers Sleepers. Most buy one entry-price product and never return. This is the system I'd build to change that: Salesforce Pardot, two-way SMS through Mogli, suppression that also governs the brand's Instagram and Facebook ads, and a second phase that turns an Aura Topper sale into a paid Sweet Dreams app subscription.</div>
+  <div class="standfirst"> This is a scenario created to demonstrate how I would create a multi-channel
+    
+    Nightloom Sleep Co. sells premium sleep technology and calls its customers Sleepers for this scenario, most buy one entry-price product and never return. This is the system I'd build to change that: Salesforce Pardot, two-way SMS through Mogli, suppression that also governs the brand's Instagram and Facebook ads, and a second phase that turns an Aura Topper sale into a paid Sweet Dreams app subscription.</div>
   <div class="fictional-tag">Design exercise · Nightloom Sleep Co. is a fictional brand · not based on a real employer engagement</div>
   <div class="rule"></div>
 
-  <p>Nightloom doesn't exist. I built this scenario to design the system I'd want in place before day one of a marketing operations role at a real sleep tech brand: something specific enough to defend field by field, not just described in principle.</p>
+  <p>Nightloom doesn't exist. I built this scenario to design the system I'd want in place before day one of a marketing operations role at a sleep tech brand: something specific enough to defend field by field, not just described in principle.</p>
   <p>The technical mechanics below are real, even though the company isn't. The Salesforce and Mogli integration details come from Mogli's own documented Pardot connector behavior. The paid social suppression uses Meta's actual Customer List Custom Audience and exclusion-only audience features, including their real match-rate limits. The company, the products, the volumes, and the contact data are invented for this exercise and labeled that way throughout.</p>
 
   <h2>The gap between $129 and $1,299</h2>
@@ -253,9 +255,6 @@
     <p class="zoom-hint">Click the diagram to open it full size, then zoom in.</p>
     <a class="zoom" href="nightloom-journey-diagram.png" target="_blank" rel="noopener" aria-label="Open the journey diagram full size in a new tab"><img src="nightloom-journey-diagram.png" alt="Full journey diagram: the SMS opt-in fork into Path A's 119-day hybrid cadence and Path B's email-only track, the purchase exit that routes Aura Topper buyers into Phase 2 (Sweet Dreams app activation, free trial, paid subscription, lapse watch), the high-intent override with its duplicate check, four gates and quiet-hours hold, the two-way SMS reply logic, the six-rule suppression layer, and the Meta paid social audience sync."></a>
   </div>
-
-  <h2>Steal it</h2>
-  <p>If you're running marketing ops for a real sleep tech or DTC brand, every rule above is there to be copied. The segment definition, the field names, the Task subject convention, the suppression layer, all of it is specific enough to rebuild without guessing at what I meant. That's the actual test of whether a design like this holds up. Not whether it sounds smart. Whether someone else could execute it Tuesday morning.</p>
 
   <div class="foot">
     <span>Molly E. Purcell-Weatherwalks · Marketing Operations &amp; CRM Analytics · linkedin.com/in/purcell-molly</span><br>
