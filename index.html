@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>From one-time headset buyer to subscribed Sleeper</title>
-<meta name="description" content="A portfolio design exercise: the Salesforce Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
+<meta name="description" content="A portfolio design exercise: how I would build a multi-channel campaign in Salesforce Pardot, with Mogli SMS and Facebook Ads Manager, to move one-time Hush Headset buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
 <meta property="og:title" content="From one-time headset buyer to subscribed Sleeper">
-<meta property="og:description" content="A portfolio exercise: the Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
+<meta property="og:description" content="A portfolio design exercise: how I would build a multi-channel campaign in Salesforce Pardot, with Mogli SMS and Facebook Ads Manager, to move one-time Hush Headset buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://mollypw.com/assets/images/nightloom-header.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="From one-time headset buyer to subscribed Sleeper">
-<meta name="twitter:description" content="A portfolio exercise: the Pardot, Mogli SMS, and Meta suppression architecture I'd build to move one-time buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
+<meta name="twitter:description" content="A portfolio design exercise: how I would build a multi-channel campaign in Salesforce Pardot, with Mogli SMS and Facebook Ads Manager, to move one-time Hush Headset buyers to the Aura Topper and a Sweet Dreams app subscription at a fictional sleep tech brand.">
 <meta name="twitter:image" content="https://mollypw.com/assets/images/nightloom-header.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,14 @@
         font-size:12.5px;color:var(--steel);background:transparent}
   .foot span{background:#fff;padding:0 2px}
   a{color:var(--steel)}
+  sup.fn{font-size:.72em;line-height:0;margin-left:1px}
+  sup.fn a{color:var(--navy);text-decoration:underline;padding:0 1px}
+  sup.fn a+a{margin-left:3px}
+  ol.refs li{font-size:14px;word-break:break-word;padding-left:40px}
+  ol.refs li a{color:var(--navy);text-decoration:underline}
+  ol.refs li a.back{text-decoration:none;margin-left:4px}
+  ol.refs li:target{background:var(--teal)}
+  sup.fn a:focus-visible,ol.refs a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -105,59 +113,102 @@
 
   <div class="eyebrow">Marketing operations · multi-channel journey design</div>
   <h1>From one-time headset buyer<br>to subscribed Sleeper</h1>
-  <div class="standfirst"> This is a scenario created to demonstrate how I would create a multi-channel
-    
-    Nightloom Sleep Co. sells premium sleep technology and calls its customers Sleepers for this scenario, most buy one entry-price product and never return. This is the system I'd build to change that: Salesforce Pardot, two-way SMS through Mogli, suppression that also governs the brand's Instagram and Facebook ads, and a second phase that turns an Aura Topper sale into a paid Sweet Dreams app subscription.</div>
+  <div class="standfirst">Nightloom Sleep Co. sells premium sleep technology and calls its customers Sleepers. Most buy one entry-price product and never return. This is the system I would propose to change that: Salesforce Pardot, two-way SMS through Mogli, Facebook Ads Manager, and a second phase that turns an Aura Topper sale into a paid Sweet Dreams app subscription.</div>
   <div class="fictional-tag">Design exercise · Nightloom Sleep Co. is a fictional brand · not based on a real employer engagement</div>
   <div class="rule"></div>
 
-  <p>Nightloom doesn't exist. I built this scenario to design the system I'd want in place before day one of a marketing operations role at a sleep tech brand: something specific enough to defend field by field, not just described in principle.</p>
-  <p>The technical mechanics below are real, even though the company isn't. The Salesforce and Mogli integration details come from Mogli's own documented Pardot connector behavior. The paid social suppression uses Meta's actual Customer List Custom Audience and exclusion-only audience features, including their real match-rate limits. The company, the products, the volumes, and the contact data are invented for this exercise and labeled that way throughout.</p>
+  <p>This is a demonstration of how I would build a multi-channel campaign in Salesforce Pardot, using SMS messaging and Facebook Ads Manager, to create one customer journey for qualified customers who bought the small-ticket item and move them to the large-ticket item and a sustained app subscription. It is the scenario I would propose as the new marketing operations manager at Nightloom Sleep Co., a fictional sleep technology brand.</p>
+  <p>The technical mechanics below are real, even though the company isn't. The Salesforce and Mogli integration details come from Mogli's own documented Pardot connector behavior.<sup class="fn"><a href="#ref-1" id="cite-1-1">[1]</a><a href="#ref-2" id="cite-2-1">[2]</a></sup> The paid social suppression uses Meta's Customer File Custom Audience and exclusion-only audience features.<sup class="fn"><a href="#ref-3" id="cite-3-1">[3]</a><a href="#ref-4" id="cite-4-1">[4]</a></sup> The company, the products, the volumes, and the contact data are invented for this exercise and labeled that way throughout. Thresholds, intervals, and field names are my design assumptions. The numbered references link to the sources listed at the bottom of the page.</p>
 
   <h2>The gap between $129 and $1,299</h2>
-  <p>Nightloom's product line has an awkward shape for loyalty. The entry point, the Hush Headset, is a $129 soft soundproof sleep headset. It's often someone's first Nightloom purchase and, for most buyers, their last, unless something specifically pulls them toward the higher-ticket line: the ThermaLayer cooling and heating bed tool at $449, and the Aura Topper, a sensor-enabled mattress topper that syncs sleep data to health apps, at $1,299.</p>
-  <p>Nobody upgrades from a $129 headset to a $1,299 topper on their own timeline. That gap has to be actively managed.</p>
-  <p>There is a second gap behind the first. The Aura Topper is a one-time purchase, so a Sleeper who buys it has paid Nightloom twice and then stopped. The companion app, Sweet Dreams, is where the relationship continues. Its free tier syncs hours slept to most major fitness apps. A paid monthly tier adds breathing patterns, how physically rested the Sleeper was, how much they sweated, and whether they talked in their sleep. The Topper works fully without the app. The subscription sells insight about the night.</p>
-  <p>Personally, I'd design it so a Sleeper who never pays still owns a working product. Nobody enjoys discovering that something they bought needs a monthly fee to function.</p>
+  <p>Nightloom sells three products. The <strong>Hush Headset</strong> ($129) is a soft, soundproof sleep headset that lets anyone, even side sleepers, doze off to music, a podcast, an audiobook, or a comfort TV show over Bluetooth. It has an adjustable band, cushioned ear pads, and a breathable, washable, silk-like fabric, plus power, volume, play/pause, fast forward, and rewind buttons so Sleepers control it without a screen. The <strong>ThermaLayer</strong> ($449) is an electric mattress topper that heats or cools the person sleeping on it. It is controlled with the free version of the Sweet Dreams app or a small remote. The <strong>Aura Topper</strong> ($1,299) is the flagship: an electric mattress topper with everything the ThermaLayer does, plus slumber sensors.</p>
+  <p>The <strong>Sweet Dreams</strong> app has very basic functionality for every Nightloom product, and the free version is enough to control a ThermaLayer. The real jewel is the Aura Topper combined with a subscription to the app's advanced features. The Aura Topper's slumber sensors feed the free version with basic sleep data, such as hours slept, which syncs to most major fitness apps. A paid subscription ($10 per month in this scenario) unlocks the advanced features: breathing patterns, how physically rested the Sleeper was, how much they sweated, and whether they talked in their sleep.</p>
+  <p>Nightloom's problem sits between the first purchase and the second. Its market research focused on a core buyer persona, "Sleepy Susan": an affluent, health-conscious professional aged 30 or older. The research confirmed that the audience is there. Sleepy Susan is unfamiliar with the differentiation between ThermaLayer and Aura Topper. She is likely to be unreceptive to a paid subscription in the app without understanding its capabilities and benefits. She needs a more guided approach before she will spend $1,299. The company wants to turn more of its Sleepers into app subscribers.</p>
+  <p>The Aura Topper is a one-time purchase. A Sleeper who bought a Hush Headset and then an Aura Topper has paid Nightloom twice, and without the advanced Sweet Dreams subscription no further revenue follows. The subscription is where the relationship continues. A Sleeper who never pays for the app still owns a working Aura Topper, and this needs to be made clear in the messaging.</p>
 
-  <div class="pull">Goal: move one-time Hush Headset Sleepers to a ThermaLayer or Aura Topper purchase within the 119-day journey, then move Topper buyers to a paid Sweet Dreams subscription.</div>
+  <div class="pull">Goal: move one-time Hush Headset Sleepers to a ThermaLayer or Aura Topper purchase within the 119-day journey, then move Aura Topper buyers to a paid Sweet Dreams subscription.</div>
 
-  <h3>What I'd track</h3>
-  <p>Personally, I'd rather watch the leading indicators than wait 119 days for one number to tell a story that's already finished. That's why opt-in rate and SMS response rate sit on this list alongside the conversion metric itself.</p>
+  <h3>What I'd measure, why, and the red flags</h3>
   <table>
-    <thead><tr><th>KPI</th><th>What it measures</th></tr></thead>
+    <thead><tr><th>KPI</th><th>What I'd measure and why</th><th>Red flag</th></tr></thead>
     <tbody>
-      <tr><td>Second-purchase rate within the 119-day journey</td><td>The core conversion metric this whole design exists to move</td></tr>
-      <tr><td>SMS opt-in rate at checkout</td><td>Whether the channel gets adopted at all</td></tr>
-      <tr><td>SMS response/click rate vs. email</td><td>Channel performance comparison, the thing that justifies running two channels instead of one</td></tr>
-      <tr><td>Average order value on second purchase</td><td>Confirms buyers are stepping up to the higher-ticket line, not just re-buying a headset</td></tr>
-      <tr><td>SMS opt-out rate</td><td>Governance health check on frequency and relevance</td></tr>
-      <tr><td>Cross-channel suppression accuracy</td><td>% correctly excluded per active rule</td></tr>
-      <tr><td>Sweet Dreams account activation rate</td><td>Share of Aura Topper buyers who create an app account</td></tr>
-      <tr><td>Free-to-paid conversion rate</td><td>Share of activated Sleepers who start a paid plan, the metric that turns a one-time sale into recurring revenue</td></tr>
-      <tr><td>Paid subscriber retention</td><td>Whether subscribers stay past their first few billing cycles</td></tr>
-      <tr><td>Audience sync lag and match rate (Meta)</td><td>Time to remove a purchaser from the ad audience, and % of purchasers successfully matched at all</td></tr>
+      <tr><td>Second-purchase rate within the 119-day journey</td><td>The core conversion metric this whole design exists to move</td><td>Flat after the first full cohort finishes, or nearly all conversions come from the high-intent override and the cadence itself does little</td></tr>
+      <tr><td>SMS opt-in rate at checkout</td><td>Whether the channel gets adopted at all</td><td>Drops after a checkout change, or most Sleepers end up on the email-only path</td></tr>
+      <tr><td>SMS reply rate and click rate vs. email</td><td>Channel performance comparison, the evidence for running two channels instead of one. Click tracking comes from Mogli URL, which needs its own domain setup, so I'd confirm what Nightloom's Mogli plan includes before promising a click rate.<sup class="fn"><a href="#ref-5" id="cite-5-1">[5]</a></sup></td><td>SMS performs no better than email, so the added channel isn't earning its cost</td></tr>
+      <tr><td>Average order value on second purchase</td><td>Confirms buyers are stepping up to the higher-ticket line instead of re-buying a headset</td><td>Second purchases are mostly headsets or low-priced add-ons</td></tr>
+      <tr><td>SMS opt-out rate</td><td>Governance health check on frequency and relevance</td><td>Opt-outs cluster after one specific message, which then gets rewritten or removed</td></tr>
+      <tr><td>Conversion by qualifying signal</td><td>Conversion rate by ZIP income band, device type, and full-price order, to confirm the filters pick the right Sleepers</td><td>A signal doesn't separate buyers from non-buyers, which means the filter excludes people for no reason or lets in the wrong ones</td></tr>
+      <tr><td>Cross-channel suppression accuracy</td><td>Percent of purchasers correctly excluded under each suppression rule</td><td>Any purchaser who receives a marketing message after buying gets reviewed</td></tr>
+      <tr><td>Lift vs. holdout</td><td>Second-purchase rate of the journey group minus the 10% holdout, over the same 119 days</td><td>No gap, which means the program is not what is driving the purchases</td></tr>
+      <tr><td>Meta match ratio</td><td>Meta's approximate audience size (it reports a lower and an upper bound) divided by records sent, logged at every refresh (see the targeting gap below)</td><td>The ratio drops suddenly after a refresh, or the exclusion audience's ratio is low enough that many purchasers can still see ads</td></tr>
+      <tr><td>Sweet Dreams account activation rate</td><td>Share of Aura Topper buyers who create an app account</td><td>Most Aura Topper buyers never create an account after both reminders</td></tr>
+      <tr><td>Free-to-paid conversion rate</td><td>Share of activated Sleepers who start a paid plan, the metric that turns a one-time sale into recurring revenue</td><td>Trials start but few convert, so the paid tier's value isn't landing</td></tr>
+      <tr><td>Paid subscriber retention</td><td>Whether subscribers stay past their first few billing cycles</td><td>Cancellations cluster around the first billing date</td></tr>
     </tbody>
   </table>
   <p>All figures anywhere on this page are illustrative synthetic data. Nothing below is a real result.</p>
 
+  <h3>Illustrative targets</h3>
+  <p>These numbers are invented for this exercise so the design has something to be measured against. In a real launch I'd measure the starting point from the 90 days before launch and set the targets with finance and the paid media owner.</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Starting point (assumed)</th><th>Target (assumed)</th></tr></thead>
+    <tbody>
+      <tr><td>Second-purchase rate within 119 days</td><td>3.0%</td><td>4.5%</td></tr>
+      <tr><td>SMS opt-in rate at checkout</td><td>30%</td><td>40%</td></tr>
+      <tr><td>SMS opt-out rate per message</td><td>New channel</td><td>Under 1%</td></tr>
+      <tr><td>Aura Topper owners on a paid Sweet Dreams plan within 90 days</td><td>New offer</td><td>20%</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Proving the lift</h3>
+  <p>A random 10% of qualifying Sleepers are held out when they enter the program. A Flow sets <code>Holdout__c</code> once, using a random number, and never changes it. Holdout Sleepers receive no journey email, SMS, or Meta targeting, and they still receive transactional messages such as order and shipping notices. After 119 days I compare their second-purchase rate with everyone else's. The gap is the program's lift, because both groups lived through the same seasons, promotions, and product launches.</p>
+  <p>A 10% holdout of a small cohort can be too small to detect a 1.5 point lift. Before launch I'd run a sample-size calculation, and if the cohort is too small I'd pool the holdout across several cohorts.</p>
+  <p>For channel credit, each purchase is credited to the last channel the Sleeper clicked or replied on before ordering. Last-touch credit favors the channel closest to the sale, so it guides channel tuning only. The holdout comparison decides whether the program works.</p>
+
+  <h3>Illustrative economics</h3>
+  <p>These figures are also invented. They show the arithmetic I'd run again with real costs.</p>
+  <table>
+    <thead><tr><th>Line</th><th>Assumption or result</th></tr></thead>
+    <tbody>
+      <tr><td>Qualifying Sleepers in one cohort</td><td>1,000</td></tr>
+      <tr><td>Program cost per Sleeper (SMS, email, and ads)</td><td>$4, or $4,000 for the cohort</td></tr>
+      <tr><td>Second-purchase rate</td><td>3.0% without the program, 4.5% with it</td></tr>
+      <tr><td>Extra purchases caused by the program</td><td>15 per 1,000 Sleepers</td></tr>
+      <tr><td>Cost per extra purchase</td><td>About $267</td></tr>
+      <tr><td>Average second order</td><td>$800</td></tr>
+      <tr><td>Break-even gross margin on those orders</td><td>About 33%</td></tr>
+      <tr><td>Subscription upside, not counted above</td><td>$120 a year for each Aura Topper owner who stays on the $10 monthly plan</td></tr>
+    </tbody>
+  </table>
+  <p>If the real gross margin sits below the break-even line, the levers are cost per Sleeper (fewer texts, a tighter audience) and lift (better qualifying signals).</p>
+
   <h2>Who qualifies</h2>
-  <p>A contact enters the journey when all of the following are true:</p>
+  <p>The Hush Headset costs $129, so almost anyone can buy it, and an order alone doesn't say who is a good candidate for a $1,299 Aura Topper. A sleep-deprived college student in a dorm room qualifies on purchase history and nothing else. These signals, all available from an online order, point toward the Sleepy Susan buyer:</p>
+  <ul>
+    <li><strong>ZIP income band.</strong> The shipping ZIP is matched to a median household income band, using public Census Bureau data by ZIP Code Tabulation Area (the Census approximation of a ZIP code),<sup class="fn"><a href="#ref-6" id="cite-6-1">[6]</a><a href="#ref-7" id="cite-7-1">[7]</a></sup> and stored in <code>ZIP_Income_Band__c</code>. Only the higher bands qualify, which fits the affluent persona.</li>
+    <li><strong>Device and app ecosystem.</strong> <code>Device_Type__c</code> records whether the order came from an iPhone or an Android phone, since the Aura Topper syncs to health apps and the message copy names the right one.</li>
+    <li><strong>Full-price order.</strong> <code>Full_Price_Order__c</code> is true when the Hush Headset sold without a discount code. A buyer who needed a deep discount on $129 is a weaker prospect for $1,299.</li>
+  </ul>
+  <p>The order rules decide timing:</p>
   <ul>
     <li>Order history contains exactly one SKU: the Hush Headset</li>
-    <li>Order date is 14 to 90 days in the past. The 14-day floor clears the return and fulfillment window; the 90-day ceiling keeps the segment recent enough to act on</li>
-    <li>No open Case, support or return, on the Contact or related Account</li>
-    <li>Not currently enrolled in another active nurture</li>
+    <li>Order date is at least 14 days in the past, which clears the return and fulfillment window</li>
+    <li>Order date is on or after the program start date</li>
+    <li>Not currently a member of another nurture</li>
   </ul>
-  <p>This runs as a <strong>Pardot dynamic list</strong> that decides entry only. It is driven by two custom fields synced nightly from the Order object: <code>Qualifying_Order_Count__c</code> and <code>Days_Since_Last_Order__c</code>. The first time a contact qualifies, a Salesforce Flow stamps <code>Journey_Entry_Date__c</code> and enrolls them. Every day number on this page counts from that date, so the list dropping them later (the 90-day ceiling will eventually pass) changes nothing about where they are in the journey. Exit is handled separately and in real time by the suppression rules below. A same-day purchase can take up to 24 hours to enter the segment, and I'm naming that tradeoff here.</p>
+  <p>All of these are filters on one Pardot <strong>dynamic list</strong>. Prospects who meet the criteria are added to the list automatically, and prospects who stop meeting them are removed automatically.<sup class="fn"><a href="#ref-8" id="cite-8-1">[8]</a><a href="#ref-9" id="cite-9-1">[9]</a></sup> That list is the recipient list of the engagement program, so it decides who enrolls.<sup class="fn"><a href="#ref-10" id="cite-10-1">[10]</a></sup> Because membership changes as the data changes, every criterion has to stay true for the full 119 days. That is why the list has no "ordered within 90 days" ceiling, and why a second order, which changes the Sleeper's order count, drops them off the list.</p>
+  <p>The engagement program holds the branches and logic rules that control how, when, and whether each Sleeper moves through the journey. From the program, steps push Sleepers into other systems: a Task that fires a Salesforce Flow (the SMS handoff described below), or lead assignment rules.<sup class="fn"><a href="#ref-2" id="cite-2-2">[2]</a></sup></p>
+  <p>Orders reach Salesforce from the Shopify store, and a Flow rolls them up onto the Contact as <code>Qualifying_Order_Count__c</code> and <code>Hush_Order_Date__c</code>. The Salesforce connector passes those fields to Pardot. A same-day order reaches the dynamic list as soon as the connector syncs it, so I'd confirm the sync frequency before launch.</p>
+  <p><strong>Matching orders to people.</strong> A Flow matches each order to a Contact by email first and by phone second. A guest checkout with no match creates a new Lead, so no order is dropped. Once a week a check counts people who appear more than once, and the admin reviews them. The admin maintains the matching rules. I write the requirement and test it with sample orders: a guest checkout, a changed email, and a repeat buyer.</p>
 
   <h2>Getting consent right before sending anything</h2>
   <p>SMS opt-in isn't guaranteed at entry, so the journey forks:</p>
   <p><strong>Path A, already opted in.</strong> <code>SMS_Opt_Status__c = 'Opted In'</code> on the Contact. Enters the full hybrid cadence immediately.</p>
-  <p><strong>Path B, not opted in.</strong> Runs an email-only reduced-frequency track, with two dedicated opt-in invitations built into the cadence, at Day 0 and Day 28. A Sleeper who previously opted out skips both invitations, because asking again after a STOP is a compliance problem. If a contact opts in mid-journey, they move to Path A at their next scheduled touch. The 119-day clock doesn't reset. If a Sleeper replies STOP partway through Path A, they move to the email-only track from that point. If they never opt in, they stay on the email-only track through Day 119.</p>
-  <p>Opt-in itself is a TCPA (the federal law governing SMS consent) compliant checkbox at checkout, or an SMS short code in an email ("Text HUSH to [number] for sleep tips and early access"). Either path requires a confirmation reply before <code>SMS_Opt_Status__c</code> flips to Opted In. This is double opt-in, not implied consent from a single click.</p>
+  <p><strong>Path B, not opted in.</strong> Runs an email-only reduced-frequency track, with two dedicated opt-in invitations built into the cadence, at Day 0 and Day 28. A Sleeper who previously opted out skips both invitations, because asking again after a STOP is a compliance problem. If a contact opts in mid-journey, they move to Path A at their next scheduled touch. The 119-day clock doesn't reset. If a Sleeper replies STOP partway through Path A, they move to the email-only track from that point. If they never opt in, they stay on the email-only track through Day 119. Every email also has click and no-click branches inside the engagement program. The flow sheet below leaves those out so the system handoffs stay readable.</p>
+  <p>Opt-in happens through a checkbox at checkout or a text-to-join keyword in an email ("Text ZZZ to [number] for slumber tips and early access"). The TCPA, the federal law governing automated texts, requires prior express written consent before marketing texts, which the FCC describes as a written agreement signed by the person being texted.<sup class="fn"><a href="#ref-11" id="cite-11-1">[11]</a></sup> Legal reviews the exact checkout wording. Either path also requires a confirmation reply before <code>SMS_Opt_Status__c</code> flips to Opted In. That double opt-in is a safeguard I add, and Mogli's mandatory opt-in mode supports it by treating every number as opted out until the opt-in criteria are met.<sup class="fn"><a href="#ref-12" id="cite-12-1">[12]</a></sup> Mogli lists START and UNSTOP as its opt-in keywords,<sup class="fn"><a href="#ref-12" id="cite-12-2">[12]</a></sup> so I'd confirm with Mogli that ZZZ can work as a custom one, or catch it with a Flow on the inbound message.</p>
 
   <h2>The 119-day calendar</h2>
+  <p>Day 0 is the day a Sleeper enters the engagement program, which is at least 14 days after their order.</p>
   <table>
     <thead><tr><th>Day</th><th>Channel</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -173,71 +224,111 @@
       <tr><td>119</td><td>Exit</td><td>Anyone still in the journey routes to standard lifecycle marketing. Sleepers who bought earlier already exited at the moment of purchase (see Phase 2 below)</td></tr>
     </tbody>
   </table>
-  <p>Personally, I'd rather under-send than over-send in the first four months of a new channel relationship. Roughly one touch every two weeks does that while staying frequent enough to matter across the window. Path B runs the same day markers, email only, with the Day 28 SMS slot replaced by a second opt-in invitation and the Day 56 and Day 91 SMS slots sent as emails.</p>
+  <p>I'd rather under-send than over-send in the first four months of a new channel relationship. Roughly one touch every two weeks does that while staying frequent enough to matter across the window. Path B runs the same day markers, email only, with the Day 28 SMS slot replaced by a second opt-in invitation and the Day 56 and Day 91 SMS slots sent as emails.</p>
+
+  <h2>Where each system does its part</h2>
+  <p>The journey does not live in one tool. Pardot runs the program, but Mogli works through Salesforce, so every SMS step hands the Sleeper from Pardot to a Salesforce Flow.<sup class="fn"><a href="#ref-1" id="cite-1-2">[1]</a><a href="#ref-13" id="cite-13-1">[13]</a></sup> The flow sheet at the bottom colors each step by where it happens.</p>
+  <table>
+    <thead><tr><th>System</th><th>What happens there</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify</td><td>The order is placed. Order data flows into Salesforce</td></tr>
+      <tr><td>Salesforce</td><td>Orders, Contact fields, Cases, and the Flows: purchase exit, Task handling, opt-out updates</td></tr>
+      <tr><td>Pardot (MCAE)</td><td>The dynamic list, the engagement program and its branches, email sends, page-view tracking, completion actions</td></tr>
+      <tr><td>Mogli</td><td>SMS sends and replies, keyword matching, STOP handling</td></tr>
+      <tr><td>Meta (Facebook Ads Manager)</td><td>The upsell audience and the exclusion audience</td></tr>
+      <tr><td>Sweet Dreams app</td><td>Account creation, free trial, paid plan, and app activity events</td></tr>
+    </tbody>
+  </table>
+  <p>Every SMS step in the cadence (Day 28, 56, and 91) uses the same handoff as the high-intent override below. The engagement program creates a Salesforce Task with the matching Mogli subject, the Flow picks it up, and Mogli sends the message.<sup class="fn"><a href="#ref-2" id="cite-2-3">[2]</a></sup></p>
 
   <h2>What makes this more than a scheduled blast</h2>
   <p>The high-intent overlay is the actual design decision here. A fixed cadence is easy. Knowing when to break from it, in a way another marketing ops person could rebuild from scratch, is the harder and more useful part.</p>
-  <p><strong>Signal:</strong> a contact views the ThermaLayer or Aura Topper product page twice or more within 48 hours, tracked via Pardot page actions.</p>
+  <p><strong>Signal:</strong> a known prospect views the ThermaLayer or Aura Topper product page, tracked with a Pardot page action. Page actions fire on a known prospect's page views and do not fire for anonymous visitors, so the override only reaches Sleepers Pardot can already identify, for example through a click from a Nightloom email.<sup class="fn"><a href="#ref-8" id="cite-8-2">[8]</a></sup> A page action triggers a completion action when a prospect views the page.<sup class="fn"><a href="#ref-8" id="cite-8-3">[8]</a></sup> I'd launch on a single view and let the Flow's 7-day duplicate check handle repeats.</p>
   <ol>
-    <li>The page-view rule fires a Pardot <strong>completion action</strong> that creates a Salesforce <strong>Task</strong>.</li>
-    <li>The Task <strong>Subject</strong> follows Mogli's required pattern: <code>Mogli #HighIntent</code>.</li>
-    <li>A Salesforce <strong>Flow</strong>, installed through Mogli's Pardot connector, fires on Task creation. It reads the Task's <code>WhoID</code> (the field a Task uses to point back at the record it's about) to find the related Contact, then checks the <code>Mogli Number</code> field.</li>
-    <li>The Flow looks for another <code>Mogli #HighIntent</code> Task on the same Contact from the last 7 days. If one exists, it closes the new Task as a duplicate. Two page views can easily create two Tasks in a row, and one text is enough.</li>
+    <li>The page-view rule fires a Pardot <strong>completion action</strong> that creates a Salesforce <strong>Task</strong>.<sup class="fn"><a href="#ref-8" id="cite-8-4">[8]</a><a href="#ref-1" id="cite-1-3">[1]</a></sup> Pardot can hold a Task until the prospect has an owner, so I'd confirm in a sandbox that these Tasks reach Salesforce, and set a default owner if they don't.</li>
+    <li>The Task <strong>Subject</strong> follows Mogli's required pattern: <code>Mogli #NightloomHighIntent</code>.<sup class="fn"><a href="#ref-1" id="cite-1-4">[1]</a></sup></li>
+    <li>A Salesforce <strong>Flow</strong>, installed through Mogli's Pardot connector, fires on Task creation. It reads the Task's <code>WhoID</code> (the field a Task uses to point back at the record it's about) to find the related Contact, then checks the <code>Mogli Number</code> field. Mogli's guide states the related record must have a Mogli Number and must not be opted out of SMS.<sup class="fn"><a href="#ref-13" id="cite-13-2">[13]</a></sup></li>
+    <li>The Flow looks for another <code>Mogli #NightloomHighIntent</code> Task on the same Contact from the last 7 days. If one exists, it closes the new Task as a duplicate and stamps Outcome = Duplicate on it. If a Sleeper views the page more than once, several Tasks can arrive in a row, and one text is enough.</li>
     <li>The Flow then checks four gates: <code>SMS_Opt_Status__c = 'Opted In'</code>, <code>Last_SMS_Touch_Date__c</code> more than 7 days ago, no open Case, and <code>Journey_Status__c</code> not set to 'Exited'.</li>
-    <li>If every gate passes and the local time is between 8am and 8pm, the Flow matches the keyword <code>HighIntent</code> to an SMS Template and sends through Mogli. Outside those hours it holds the send until 8am local. If any gate fails, the signal is logged and nothing sends.</li>
-    <li>A 5-minute delay is built into the Flow's scheduled path, matching Mogli's own guidance for working with their bulk-send architecture instead of against it.</li>
+    <li>If every gate passes and the Sleeper's local time is between 8am and 8pm (the Order Flow fills a <code>Time_Zone__c</code> field from the shipping ZIP, which is my design assumption), the Flow matches the keyword <code>NightloomHighIntent</code> to the SMS Template of the same name and sends through Mogli. Outside those hours it holds the send until 8am local and stamps Outcome = Held. If any gate fails, the signal is logged with Outcome = Gate failed and nothing sends. A sent text is stamped Outcome = Sent.</li>
+    <li>A short delay is built into the Flow's scheduled path. Mogli recommends creating the SMS record after a 1 minute delay, scheduled up to 10 minutes after Task creation, so the send uses Salesforce and Mogli bulk processing and reduces the risk of hitting processing limits.<sup class="fn"><a href="#ref-13" id="cite-13-3">[13]</a></sup></li>
   </ol>
-  <p><strong>SMS Template naming convention:</strong> <code>SMS_[JourneyName]_[TouchPurpose]</code>, for example <code>SMS_NightloomLoyalty_HighIntent</code> or <code>SMS_NightloomLoyalty_Day28Checkin</code>. Naming it once, consistently, is what makes the automation auditable six months later by someone who didn't build it.</p>
+  <p><strong>SMS Template naming convention:</strong> Mogli matches the keyword in the Task subject to the SMS Template name, so the two have to be identical.<sup class="fn"><a href="#ref-1" id="cite-1-5">[1]</a></sup> Names are capitalized words, for example <code>NightloomHighIntent</code> or <code>NightloomDay28Checkin</code>. Clear, accurate names matter for readable reporting, for auditing the system later, and for making updates easy. The same convention applies to programs, lists, and Flows.</p>
+
+  <h3>Catching a silent failure</h3>
+  <p>The Task-to-Flow handoff is the part most likely to fail without anyone noticing. A Task can be created, the Flow can error, and no text goes out. Three checks cover it:</p>
+  <ol>
+    <li><strong>Outcome stamp.</strong> Every Task the Flow handles gets an outcome: Sent, Duplicate, Gate failed, or Held, stored in a custom field such as <code>Journey_Outcome__c</code>. A Task with no outcome means the Flow never finished it.</li>
+    <li><strong>Daily count reports.</strong> One Salesforce report counts Tasks whose Subject starts with <code>Mogli #</code> by outcome and created date. A second counts outbound records on Mogli's SMS object by created date, with errored records counted separately, a report Mogli documents building.<sup class="fn"><a href="#ref-14" id="cite-14-1">[14]</a></sup> The two sit side by side on a dashboard, and Tasks stamped Sent should match outbound SMS records within a day.</li>
+    <li><strong>Error emails.</strong> When a Flow fails, Salesforce emails the admin unless another recipient is designated.<sup class="fn"><a href="#ref-15" id="cite-15-1">[15]</a></sup> I'd route them to a shared admin inbox so they don't depend on one person.</li>
+  </ol>
+  <p>A scheduled Flow that emails the admin when the Sent count and the SMS count differ is my proposed addition. I'd set its tolerance during testing.</p>
 
   <h2>What happens when someone texts back</h2>
-  <p>Two-way SMS means every outbound message needs a defined response tree. No live agent touches any of this. Every branch resolves automatically.</p>
+  <p>Mogli sends and receives these messages automatically, so every outbound message needs a defined response tree.</p>
   <table>
     <thead><tr><th>Reply</th><th>Action</th></tr></thead>
     <tbody>
-      <tr><td>STOP / UNSUBSCRIBE / CANCEL</td><td>Mogli logs the opt-out on the carrier side immediately. A Salesforce Flow on the inbound message sets <code>SMS_Opt_Status__c = 'Opted Out'</code> on the Contact right away, and the nightly batch reconciles anything the Flow missed. From then on the Sleeper stays on the email-only track. This is the field that gates the override Flow in the previous section. Without the sync, Mogli would silently block sends while Salesforce kept trying to trigger them.</td></tr>
-      <tr><td>SLEEP / INFO / a defined keyword</td><td>Logged as an inbound Task. Triggers an automated follow-up SMS Template with more product detail.</td></tr>
-      <tr><td>Anything unmatched</td><td>Logged as an inbound Task for visibility. No automated action fires. Reviewed weekly, not real time.</td></tr>
+      <tr><td>STOP / QUIT / UNSUBSCRIBE / OPT-OUT / CANCEL</td><td>Mogli documents these as its opt-out keywords.<sup class="fn"><a href="#ref-16" id="cite-16-1">[16]</a></sup> Once the Mogli Opt Out checkbox is checked, Salesforce users cannot send outbound SMS to that person.<sup class="fn"><a href="#ref-17" id="cite-17-1">[17]</a></sup> Mogli also documents a 10-minute Flow that updates that checkbox from the keywords,<sup class="fn"><a href="#ref-16" id="cite-16-2">[16]</a></sup> so the checkbox can trail the reply by that long. A Salesforce Flow I'd add on the inbound message sets <code>SMS_Opt_Status__c = 'Opted Out'</code> on the Contact as soon as the reply is logged, and the nightly batch reconciles anything the Flow missed. From then on the Sleeper stays on the email-only track. This is the field that gates the override Flow in the previous section. Without the sync, Mogli blocks the sends and the SMS records error, while Salesforce keeps trying to trigger them.<sup class="fn"><a href="#ref-17" id="cite-17-2">[17]</a></sup></td></tr>
+      <tr><td>SLEEP / MORE / a defined keyword</td><td>Logged as an inbound record on Mogli's SMS object, which reports can filter by direction.<sup class="fn"><a href="#ref-14" id="cite-14-2">[14]</a></sup> A Flow on that record matches the keyword and creates a <code>Mogli #</code> Task for the follow-up SMS Template with more product detail, the same handoff as above. I'd confirm in a sandbox that a Flow can trigger on inbound records.</td></tr>
+      <tr><td>Anything unmatched</td><td>Logged as an inbound record. No automated action fires. A person reviews these every business day, because a free-text request to stop counts as a revocation and has to be honored within 10 business days.<sup class="fn"><a href="#ref-18" id="cite-18-1">[18]</a></sup> Legal confirms the current rule.</td></tr>
     </tbody>
   </table>
 
   <h2>One suppression list, three channels</h2>
   <p>Checked before every send, not just at journey entry:</p>
   <ol>
-    <li><strong>Purchase exit.</strong> Any new Order, any SKU, removes the contact from the active journey. An Order record-triggered Flow sets <code>Journey_Status__c = 'Exited'</code> within minutes, and the nightly Order sync runs as the backup. This one is real time because a 24-hour lag could send a "buy now" text to someone who bought yesterday.</li>
+    <li><strong>Purchase exit.</strong> Any new Order, any SKU, ends the journey. In Salesforce, an Order record-triggered Flow sets <code>Journey_Status__c = 'Exited'</code> immediately, which makes the Task-to-SMS Flow's gate check fail, so no further texts go out. The new Order also changes the Sleeper's order count, so they stop matching the dynamic list and Pardot removes them from the list. Each send step in the engagement program also checks <code>Journey_Status__c</code> first, so an exit never depends on list timing alone.</li>
     <li><strong>Concurrent journey suppression.</strong> A contact can't be active here and in another nurture, like a Welcome series or Post-Return Recovery, at the same time.</li>
-    <li><strong>Case-based suppression.</strong> An open Case on the Contact or Account halts all outbound touches until it closes.</li>
-    <li><strong>Channel opt-outs.</strong> <code>SMS_Opt_Status__c = 'Opted Out'</code> blocks SMS and the SMS opt-in invitations. An email unsubscribe stops email. Each channel is gated on its own status.</li>
+    <li><strong>Case-based suppression.</strong> An open Case on the Contact or Account halts all outbound touches until it closes. The program checks for an open Case before each send and waits.</li>
+    <li><strong>Channel opt-outs.</strong> <code>SMS_Opt_Status__c = 'Opted Out'</code> blocks SMS and the SMS opt-in invitations. An email unsubscribe stops email. Each channel is gated on its own status.<sup class="fn"><a href="#ref-17" id="cite-17-3">[17]</a></sup></li>
     <li><strong>Frequency cap.</strong> At least 7 days between marketing touches on the same channel, tracked via <code>Last_Email_Touch_Date__c</code> and <code>Last_SMS_Touch_Date__c</code>. Transactional messages (trial confirmation, billing-date reminders, order and shipping notices) are exempt. A marketing touch blocked by the cap moves to the next allowed window, and it is dropped if it is still waiting at Day 119.</li>
-    <li><strong>Quiet hours.</strong> SMS sends only between 8am and 8pm in the contact's local time. Anything scheduled outside that window waits until 8am local.</li>
+    <li><strong>Quiet hours.</strong> SMS sends only between 8am and 8pm in the contact's local time, taken from <code>Time_Zone__c</code>. Anything scheduled outside that window waits until 8am local.</li>
+    <li><strong>Holdout.</strong> A random 10% of qualifying Sleepers (<code>Holdout__c = true</code>) receive no journey email, SMS, or Meta targeting. Transactional messages still reach them.</li>
   </ol>
 
   <h3>Extending it to Instagram and Facebook</h3>
-  <p>This is scoped deliberately narrow: audience architecture and suppression, not campaign structure, creative, or bid strategy. Those decisions belong to whoever owns paid media day to day, and I'd go find that person before touching an ad set, not try to do their job from a spec document.</p>
-  <p>A Meta <strong>Customer List Custom Audience</strong>, <code>Nightloom Upsell Candidates</code>, is built from hashed email and phone number for the same qualifying segment defined above. Hashing happens before anything leaves Nightloom's systems. Meta matches against its own user base on its own servers, and nobody at Nightloom ever sees who specifically matched. This works regardless of where the original purchase happened; it does not require the purchase to have occurred through Instagram or Facebook.</p>
-  <p>The audience refreshes nightly, on the same cadence as the Pardot list. Suppression runs two layers deep, matching Meta's own recommended pattern rather than relying on one mechanism alone: the person drops out of the inclusion audience on the next refresh once they convert, and a dedicated <strong>exclusion-only Custom Audience</strong> of recent purchasers is applied directly at the ad set level, so suppression doesn't depend solely on the refresh cycle catching up in time. The same open-Case exclusion applies here too.</p>
+  <p>This is scoped to audience architecture and suppression, with campaign structure, creative, and bid strategy left out. As those decisions belong to the paid media owner, I'd collaborate with them to make changes.</p>
+  <p>A Meta <strong>Customer File Custom Audience</strong>, <code>Nightloom Upsell Candidates</code>, is built from email and phone number for the same qualifying segment defined above. Meta's documentation requires identifiers to be normalized and hashed with SHA256 before upload, so hashing happens before anything leaves Nightloom's systems.<sup class="fn"><a href="#ref-3" id="cite-3-2">[3]</a></sup> Meta compares the hashed values with its own hashed data to decide who to add to the audience, so only the part of the list it can resolve is reachable.<sup class="fn"><a href="#ref-3" id="cite-3-3">[3]</a></sup> This works regardless of where the original purchase happened; it does not require the purchase to have occurred through Instagram or Facebook.</p>
+  <p>The audience refreshes nightly in this scenario, through Meta's audience API, which can add users, remove them, or replace the whole list.<sup class="fn"><a href="#ref-3" id="cite-3-4">[3]</a></sup> Someone has to build and run that nightly job, so I'd name its owner before launch. Meta says changes to a Custom Audience usually take up to 24 hours to apply,<sup class="fn"><a href="#ref-3" id="cite-3-5">[3]</a></sup> so suppression runs two layers deep. The person drops out of the inclusion audience on the next refresh once they convert. A dedicated <strong>exclusion-only Custom Audience</strong> of recent purchasers is applied as an exclusion in the ad set,<sup class="fn"><a href="#ref-4" id="cite-4-2">[4]</a><a href="#ref-19" id="cite-19-1">[19]</a></sup> and I'd add purchasers to it the moment an order lands instead of waiting for the nightly refresh, which removes my own refresh delay from the exclusion. Meta's delay remains, so some lag stays either way. The same open-Case exclusion applies here too, and Holdout Sleepers (described above) are left out of the audience as well.</p>
 
-  <p>I can hear the pushback already: a 40 to 70 percent match rate on the one channel that's supposed to catch what the others miss is not exactly airtight. It isn't. That's exactly why it's named here instead of rounded up to "suppressed."</p>
-
-  <div class="flag"><strong>What this suppression can't promise.</strong> Hashed-match rates for customer-list audiences typically run 40 to 70 percent, not 100. Some converted buyers won't get matched on Meta's side even though they're correctly suppressed in email and SMS. I'd track that gap in the KPI table above and never report suppression across all three channels as airtight.</div>
-
-  <h2>Why the Aura Topper gets its own rule</h2>
-  <p>The Aura Topper collects biometric sleep data, and the Sweet Dreams app shows it back to the Sleeper. That's not HIPAA-covered for a retailer. It's still a design decision that matters, not a footnote to bury in a compliance appendix.</p>
+  <h3>Tracking the targeting gap</h3>
+  <p>Facebook will not match every Sleeper on the list, so the audience is never a perfect filter for the people I want to reach or exclude. I'd treat that gap as a KPI.</p>
   <ul>
-    <li>No message copy references specific readings. "We noticed your sleep score dropped" is off-limits, both because it's invasive and because it implies marketing has access to health app data it doesn't.</li>
-    <li>Opt-in language at purchase is explicit about what data gets used for marketing personalization versus what stays inside the Sweet Dreams app and connected health apps only.</li>
-    <li>Sweet Dreams can flag repeated irregular breathing inside the app. That notice belongs to the product team and never to marketing. It says the app does not diagnose anything and suggests the Sleeper talk to their doctor. Marketing journeys never mention it.</li>
+    <li><strong>What I'd measure.</strong> When I upload the list, Meta's response reports how many records it received and how many had incorrect hashing,<sup class="fn"><a href="#ref-3" id="cite-3-6">[3]</a></sup> which checks my formatting but does not say who matched. Meta's Custom Audience record then reports the audience's approximate size as a lower bound and an upper bound, and its delivery status flags an audience that is smaller than it should be.<sup class="fn"><a href="#ref-20" id="cite-20-1">[20]</a></sup> I'd divide each bound by the number of records sent to get a match ratio range and log it at every refresh. Because Meta gives a range, I'd read the ratio as a trend rather than an exact count.</li>
+    <li><strong>How I'd judge the ads with it.</strong> Results are measured against the reachable audience instead of the full list. When the ratio is low, reach and cost per conversion look weaker even if the creative is working, so I'd compare conversion among the people Meta reports as reached, using Meta's reach and credited purchases, and check that against the holdout before calling a campaign ineffective. Credited purchases exist only if the Shopify store sends purchase events to Meta through the Pixel or the Conversions API, so I'd confirm that setup with the paid media owner first.</li>
+    <li><strong>How I'd narrow the gap.</strong> Send more identifiers per record. Meta's documentation says providing multiple keys per record can increase the match rate.<sup class="fn"><a href="#ref-3" id="cite-3-7">[3]</a></sup> Clean the data before upload. A sudden drop in the ratio points to a formatting or hashing problem before it points to the audience.</li>
+    <li><strong>What it means for suppression.</strong> The exclusion audience has the same gap, so some purchasers stay reachable on Meta. Email and SMS suppression cover the rest. I'd report the exclusion ratio next to suppression accuracy so nobody reads Meta suppression as complete.</li>
   </ul>
-  <p>Personally, this is the line I'd push back on hardest in a real scoping meeting, before a single email template gets built. I make no legal compliance claim here. The line sits where a marketing ops judgment call puts it, and that judgment is the actual skill being demonstrated.</p>
+
+  <h2>Keeping the email tracks in the inbox</h2>
+  <p>Email carries most of the touches in both paths, so a deliverability problem would damage the whole program. These are the controls I'd put in place before the first send:</p>
+  <ul>
+    <li><strong>Authentication.</strong> The sending domain uses SPF and DKIM, plus DMARC. Google requires SPF or DKIM for all senders and SPF, DKIM, and DMARC for bulk senders.<sup class="fn"><a href="#ref-21" id="cite-21-1">[21]</a></sup></li>
+    <li><strong>Unsubscribe.</strong> Marketing emails support one-click unsubscribe and show a clear unsubscribe link in the body.<sup class="fn"><a href="#ref-21" id="cite-21-2">[21]</a></sup> Google also lists unsubscribe requests not honored within 48 hours as a compliance problem, so unsubscribes take effect immediately here.<sup class="fn"><a href="#ref-22" id="cite-22-1">[22]</a></sup></li>
+    <li><strong>Spam complaints.</strong> Google asks senders to keep the spam rate shown in Postmaster Tools below 0.30%.<sup class="fn"><a href="#ref-21" id="cite-21-3">[21]</a></sup> I'd set my own alarm lower, at 0.10%, and review the Postmaster Tools compliance dashboard weekly.<sup class="fn"><a href="#ref-23" id="cite-23-1">[23]</a></sup></li>
+    <li><strong>List hygiene.</strong> Addresses that hard bounce are suppressed for good. Each quarter I'd review Sleepers who never open or click and decide whether they keep receiving journey email.</li>
+    <li><strong>Volume.</strong> Gmail's bulk sender rules apply to senders above 5,000 messages a day to Gmail accounts.<sup class="fn"><a href="#ref-21" id="cite-21-4">[21]</a></sup></li>
+  </ul>
+
+  <h2>How the Aura Topper changes the messaging</h2>
+  <p>The Aura Topper collects biometric sleep data, and the Sweet Dreams app shows it back to the Sleeper. Anything near health data raises the bar on language and approvals, so the Aura Topper journey runs as its own program (Phase 2) with its own Flow and its own templates.</p>
+  <ul>
+    <li>Legal approves the copy before it is built. The language is more conservative than the Hush Headset or ThermaLayer messaging, and this kind of language would likely appear in all Aura Topper and Sweet Dreams messaging, for example "Not intended to diagnose or treat any medical condition. Talk to your doctor about health concerns."</li>
+    <li>No message references specific readings. "We noticed your sleep score dropped" is out, because it is invasive and implies marketing has access to health data it doesn't.</li>
+    <li>Opt-in language at purchase states which data is used for marketing personalization and which stays inside the Sweet Dreams app and connected health apps.</li>
+    <li>Sweet Dreams can flag repeated irregular breathing inside the app. That notice belongs to the product team and goes through legal review. It says the pattern may be a potential issue, makes no diagnosis, and tells the Sleeper to talk to their doctor. Marketing journeys never mention it.</li>
+  </ul>
 
   <h2>What happens after the Aura Topper sale</h2>
-  <p>Phase 1 ends when a Sleeper buys. What happens next depends on what they bought. ThermaLayer buyers have no sleep sensors, so they go to the standard post-purchase flow. Aura Topper buyers enter Phase 2, which exists to turn a one-time $1,299 sale into a monthly relationship.</p>
-  <p><strong>Entry:</strong> a new Order containing the Aura Topper, picked up by the same Order Flow that exits Phase 1, which then enrolls Phase 2 in the same step. Phase 1 messaging stops. <code>SMS_Opt_Status__c</code> carries over from the Contact, and the same rules apply: SMS only if Opted In, and the 7-day frequency cap on marketing touches.</p>
+  <p>Phase 1 ends when a Sleeper buys. What happens next depends on what they bought. ThermaLayer buyers have no slumber sensors, so they go to the standard post-purchase flow and use the free app to control their ThermaLayer. Aura Topper buyers enter Phase 2, which exists to turn a one-time $1,299 sale into a monthly relationship.</p>
+  <p><strong>Entry:</strong> a new Order containing the Aura Topper. The same Order Flow that exits Phase 1 sets <code>Aura_Topper_Owner__c</code> to true, which moves the Sleeper off the Phase 1 dynamic list and onto the dynamic list that feeds the Phase 2 program. Phase 1 messaging stops. <code>SMS_Opt_Status__c</code> carries over from the Contact, and the same rules apply: SMS only if Opted In, and the 7-day frequency cap on marketing touches.</p>
   <table>
     <thead><tr><th>Touch</th><th>Trigger</th><th>Channel</th><th>Purpose</th></tr></thead>
     <tbody>
-      <tr><td>Day 0</td><td>Topper order lands</td><td>Email</td><td>Setup help for the Topper and the Sweet Dreams app. Explains the free tier: hours slept sync to major fitness apps</td></tr>
+      <tr><td>Day 0</td><td>Aura Topper order lands</td><td>Email</td><td>Setup help for the Aura Topper and the Sweet Dreams app. Explains the free tier: hours slept sync to major fitness apps</td></tr>
       <tr><td>Days 7 and 14</td><td>No app account created</td><td>Email, plus SMS if opted in</td><td>Two reminders, then stop</td></tr>
-      <tr><td>One week after activation</td><td>App account created</td><td>Email</td><td>What the paid tier adds, in general terms, with no reading-level detail</td></tr>
+      <tr><td>One week after activation</td><td>App account created</td><td>Email</td><td>What the paid tier adds and what it costs ($10 per month), in general terms with no reading-level detail</td></tr>
       <tr><td>Trial start</td><td>Sleeper chooses the free trial</td><td>Email (transactional)</td><td>What is included and when billing would begin</td></tr>
       <tr><td>Trial midpoint</td><td>Trial active</td><td>Email</td><td>How to get more from the first week</td></tr>
       <tr><td>Before any charge</td><td>Trial ending</td><td>Email, plus SMS if opted in (transactional)</td><td>Billing date and how to cancel</td></tr>
@@ -247,18 +338,80 @@
       <tr><td>Cancellation</td><td>Paid plan cancelled</td><td>Email</td><td>One win-back email, then stop</td></tr>
     </tbody>
   </table>
-  <p><strong>Every Phase 2 trigger is a behavior.</strong> Account created, trial started, app not opened in 14 days. None of them depend on what the app measured about a Sleeper's night, which keeps the Aura Topper rule above intact. The intervals shown are starting points I chose to defend, not tested numbers.</p>
-  <p>Personally, I'd cap this cadence hard. A Sleeper who just spent $1,299 and then hears from the same brand every week is one STOP reply away from losing the whole channel. The conversion sequence ends after two app reminders, one lapse email, and one win-back. Free-tier Sleepers then hear from us quarterly.</p>
+  <p><strong>What marketing needs from the app.</strong> Phase 2 depends on three account facts from the Sweet Dreams app arriving in Salesforce every day: when the Sleeper created an app account, whether they are on the free tier, in a trial, on a paid plan, or lapsed, and the date they last opened the app. I'd specify them as fields on the Contact (<code>App_Account_Created__c</code>, <code>Subscription_Status__c</code>, <code>App_Last_Opened__c</code>) with a freshness of one day. How the data gets there is the product team's decision. I write the requirement, define the test cases, and run UAT against sample app accounts. Marketing never receives sleep readings, only these three account facts.</p>
+  <p><strong>Every Phase 2 trigger is a behavior.</strong> Account created, trial started, app not opened in 14 days. None of them depend on what the app measured about a Sleeper's night, which keeps the Aura Topper rule above intact. The intervals shown are starting points, and I'd adjust them from app activation data after launch.</p>
+  <p>A Sleeper who just spent $1,299 and then hears from the same brand every week is one STOP reply away from losing the whole channel. The conversion sequence ends after two app reminders, one lapse email, and one win-back. Free-tier Sleepers then hear from us quarterly.</p>
+
+  <h2>Compliance operations</h2>
+  <p>Legal decides what the law requires. These are the operating pieces marketing has to have in place, and none of them is a legal conclusion:</p>
+  <ul>
+    <li><strong>Consent record.</strong> Each opt-in stores the date and time, the checkbox or keyword used, and the version of the consent wording shown, on the Contact (<code>SMS_Consent_Date__c</code>, <code>SMS_Consent_Wording__c</code>). Legal owns the wording, and I keep the record auditable. Marketing texts need prior express written consent.<sup class="fn"><a href="#ref-11" id="cite-11-2">[11]</a></sup></li>
+    <li><strong>Carrier registration.</strong> Businesses texting from 10-digit numbers have to register a brand and a campaign before they send.<sup class="fn"><a href="#ref-24" id="cite-24-1">[24]</a></sup> Mogli says it submits the registration on the customer's behalf.<sup class="fn"><a href="#ref-25" id="cite-25-1">[25]</a></sup> Approval takes business days, so registration sits on the launch checklist ahead of the first text. Microsoft's documentation, for example, gives two to three business days for brand approval and three to five for campaign approval.<sup class="fn"><a href="#ref-24" id="cite-24-2">[24]</a></sup></li>
+    <li><strong>Subscription terms.</strong> The paid Sweet Dreams plan renews automatically, which U.S. regulators treat as a negative option. The federal ROSCA law remains in force for online offers,<sup class="fn"><a href="#ref-26" id="cite-26-1">[26]</a></sup> and roughly 30 states have their own automatic-renewal laws.<sup class="fn"><a href="#ref-27" id="cite-27-1">[27]</a></sup> Legal owns the terms and the checkout and in-app language. My part is making every marketing message that mentions the subscription use the price and renewal wording legal approved. The trial emails already repeat when billing begins and how to cancel.</li>
+  </ul>
+
+  <h2>Who builds what</h2>
+  <p>This page is a design. I did not build or run it in a live org. If it were built, the work would split like this:</p>
+  <ul>
+    <li><strong>I write</strong> the requirements for every Flow, integration, and field, the test cases, and the UAT, plus the copy briefs that go to legal.</li>
+    <li><strong>I build in Pardot:</strong> dynamic lists, engagement programs, completion actions, page actions, and email templates. I also load the SMS Template text into Mogli and build the reports and dashboard.</li>
+    <li><strong>A Salesforce admin builds</strong> the Flows (the Order Flow, the Task-to-SMS Flow, and the holdout assignment) and the fields they use.</li>
+    <li><strong>The product team</strong> delivers the app account data. <strong>The paid media owner</strong> makes changes to the Meta audiences. <strong>Legal</strong> approves copy and subscription terms.</li>
+  </ul>
+
+  <h2>Where AI agents would help run this</h2>
+  <p>Once the programs are live, most of the recurring work is checking and reporting. These are the jobs I would hand to AI agents, with a person approving every change:</p>
+  <ul>
+    <li><strong>Naming and field audit.</strong> An agent checks that every SMS Template, engagement program, list, and Flow follows the naming convention and that required fields such as <code>SMS_Opt_Status__c</code> are filled in, then lists the exceptions.</li>
+    <li><strong>KPI watch.</strong> An agent reads the KPI table weekly, compares it to the red flags, and drafts a short summary of what moved.</li>
+    <li><strong>Pre-launch testing.</strong> Before a change goes live, an agent runs synthetic test prospects through each branch (opted in, opted out, purchased mid-journey, open Case) and confirms the Task-to-Flow handoff fires or correctly holds.</li>
+    <li><strong>Suppression spot checks.</strong> An agent compares purchasers against sends and audience membership and flags any purchaser who was still contacted.</li>
+    <li><strong>Change impact watch.</strong> An agent reads Salesforce's Setup Audit Trail, which records Setup changes for at least the last 180 days,<sup class="fn"><a href="#ref-28" id="cite-28-1">[28]</a></sup> and compares each change to a maintained inventory of every object, field, Flow, Pardot list, and engagement program this journey depends on. When a change touches something on the inventory, it flags the change to the owner the same day. Before a release, it runs the same comparison on the planned changes. The Pardot side is checked against the same inventory, and I'd confirm what Pardot exposes before relying on an agent there.</li>
+  </ul>
+  <p>Agents read data and recommend changes. A person approves any edit to a live program, Flow, or audience.</p>
 
   <h2>The flow</h2>
   <div class="diagram-slot">
     <p class="zoom-hint">Click the diagram to open it full size, then zoom in.</p>
-    <a class="zoom" href="nightloom-journey-diagram.png" target="_blank" rel="noopener" aria-label="Open the journey diagram full size in a new tab"><img src="nightloom-journey-diagram.png" alt="Full journey diagram: the SMS opt-in fork into Path A's 119-day hybrid cadence and Path B's email-only track, the purchase exit that routes Aura Topper buyers into Phase 2 (Sweet Dreams app activation, free trial, paid subscription, lapse watch), the high-intent override with its duplicate check, four gates and quiet-hours hold, the two-way SMS reply logic, the six-rule suppression layer, and the Meta paid social audience sync."></a>
+    <a class="zoom" href="nightloom-journey-diagram.png" target="_blank" rel="noopener" aria-label="Open the journey diagram full size in a new tab"><img src="nightloom-journey-diagram.png" alt="Full journey diagram, color-coded by system. Shopify orders feed a Salesforce Flow and a Pardot dynamic list, a random 10 percent holdout is set aside, and the SMS opt-in fork sends Sleepers to Path A (119-day hybrid cadence, SMS steps handed from Pardot to a Flow to Mogli) or Path B (email-only track). A new order exits the journey and routes Aura Topper buyers into Phase 2 (Sweet Dreams app activation, free trial, paid subscription, lapse watch). The high-intent override runs from a Pardot page action to a Salesforce Task, a Flow with a duplicate check, four gates, and a quiet-hours hold before Mogli sends. Two-way SMS reply logic, the seven-rule suppression layer, and the Meta audience sync are shown alongside, with a legend explaining the colors."></a>
   </div>
+
+  <h2>References</h2>
+  <p>Numbered notes in the text link to these sources. Each link opens in a new window. Accessed December 7 and 8, 2026. Sources describe how each product works today; thresholds, intervals, field names, and dollar figures on this page are design assumptions.</p>
+  <ol class="refs">
+    <li id="ref-1">Mogli. Account Engagement (Pardot) Integration Booster, Mogli SMS documentation. <a href="https://mogli-sms.document360.io/docs/pardot-integration" target="_blank" rel="noopener noreferrer">https://mogli-sms.document360.io/docs/pardot-integration</a> <a class="back" href="#cite-1-1">&#8617;1</a> <a class="back" href="#cite-1-2">&#8617;2</a> <a class="back" href="#cite-1-3">&#8617;3</a> <a class="back" href="#cite-1-4">&#8617;4</a> <a class="back" href="#cite-1-5">&#8617;5</a></li>
+    <li id="ref-2">Salesforce Ben. How to Send SMS Messages with Pardot Engagement Studio. <a href="https://www.salesforceben.com/how-to-send-sms-messages-with-pardot-engagement-studio/" target="_blank" rel="noopener noreferrer">https://www.salesforceben.com/how-to-send-sms-messages-with-pardot-engagement-studio/</a> <a class="back" href="#cite-2-1">&#8617;1</a> <a class="back" href="#cite-2-2">&#8617;2</a> <a class="back" href="#cite-2-3">&#8617;3</a></li>
+    <li id="ref-3">Meta for Developers. Customer File Custom Audiences, Marketing API. <a href="https://developers.facebook.com/docs/marketing-api/audiences/guides/custom-audiences" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/docs/marketing-api/audiences/guides/custom-audiences</a> <a class="back" href="#cite-3-1">&#8617;1</a> <a class="back" href="#cite-3-2">&#8617;2</a> <a class="back" href="#cite-3-3">&#8617;3</a> <a class="back" href="#cite-3-4">&#8617;4</a> <a class="back" href="#cite-3-5">&#8617;5</a> <a class="back" href="#cite-3-6">&#8617;6</a> <a class="back" href="#cite-3-7">&#8617;7</a></li>
+    <li id="ref-4">Social Media Today. Meta Adds Dedicated Ad Exclusion Audiences. <a href="https://www.socialmediatoday.com/news/meta-adds-dedicated-ad-exclusion-audiences/827520/" target="_blank" rel="noopener noreferrer">https://www.socialmediatoday.com/news/meta-adds-dedicated-ad-exclusion-audiences/827520/</a> <a class="back" href="#cite-4-1">&#8617;1</a> <a class="back" href="#cite-4-2">&#8617;2</a></li>
+    <li id="ref-5">Mogli. Mogli URL, Mogli SMS documentation. <a href="https://mogli-sms.document360.io/docs/mogli-url" target="_blank" rel="noopener noreferrer">https://mogli-sms.document360.io/docs/mogli-url</a> <a class="back" href="#cite-5-1">&#8617;</a></li>
+    <li id="ref-6">U.S. Census Bureau. ZIP Code Tabulation Areas (ZCTAs). <a href="https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html" target="_blank" rel="noopener noreferrer">https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html</a> <a class="back" href="#cite-6-1">&#8617;</a></li>
+    <li id="ref-7">U.S. Census Bureau. How can I find data for ZIP Codes on data.census.gov?. <a href="https://www.census.gov/help/topics/faq.how-can-i-find-data-for-zip-codes-on-data-census-gov.html" target="_blank" rel="noopener noreferrer">https://www.census.gov/help/topics/faq.how-can-i-find-data-for-zip-codes-on-data-census-gov.html</a> <a class="back" href="#cite-7-1">&#8617;</a></li>
+    <li id="ref-8">Salesforce Trailhead. Get Started with Automation, Account Engagement for Targeted Audiences. <a href="https://trailhead.salesforce.com/content/learn/modules/account-engagement-for-targeted-audiences/get-started-with-automation" target="_blank" rel="noopener noreferrer">https://trailhead.salesforce.com/content/learn/modules/account-engagement-for-targeted-audiences/get-started-with-automation</a> <a class="back" href="#cite-8-1">&#8617;1</a> <a class="back" href="#cite-8-2">&#8617;2</a> <a class="back" href="#cite-8-3">&#8617;3</a> <a class="back" href="#cite-8-4">&#8617;4</a></li>
+    <li id="ref-9">Salesforce Ben. Pardot Dynamic Lists for Faster Segmentation. <a href="https://www.salesforceben.com/pardot-dynamic-lists/" target="_blank" rel="noopener noreferrer">https://www.salesforceben.com/pardot-dynamic-lists/</a> <a class="back" href="#cite-9-1">&#8617;</a></li>
+    <li id="ref-10">Salesforce Trailhead. Build Your Audience, Account Engagement for Targeted Audiences. <a href="https://trailhead.salesforce.com/content/learn/modules/account-engagement-for-targeted-audiences/build-your-audiences" target="_blank" rel="noopener noreferrer">https://trailhead.salesforce.com/content/learn/modules/account-engagement-for-targeted-audiences/build-your-audiences</a> <a class="back" href="#cite-10-1">&#8617;</a></li>
+    <li id="ref-11">Federal Communications Commission. Small Entity Compliance Guide, DA 24-910: Targeting and Eliminating Unlawful Text Messages. <a href="https://docs.fcc.gov/public/attachments/DA-24-910A1_Rcd.pdf" target="_blank" rel="noopener noreferrer">https://docs.fcc.gov/public/attachments/DA-24-910A1_Rcd.pdf</a> <a class="back" href="#cite-11-1">&#8617;1</a> <a class="back" href="#cite-11-2">&#8617;2</a></li>
+    <li id="ref-12">Mogli. SMS Subscriptions, Mogli guide. <a href="https://guide.mogli.com/docs/sms-subscriptions" target="_blank" rel="noopener noreferrer">https://guide.mogli.com/docs/sms-subscriptions</a> <a class="back" href="#cite-12-1">&#8617;1</a> <a class="back" href="#cite-12-2">&#8617;2</a></li>
+    <li id="ref-13">Mogli. Account Engagement (Pardot) Integration DIY, Mogli SMS documentation. <a href="https://mogli-sms.document360.io/docs/pardot-integration-diy" target="_blank" rel="noopener noreferrer">https://mogli-sms.document360.io/docs/pardot-integration-diy</a> <a class="back" href="#cite-13-1">&#8617;1</a> <a class="back" href="#cite-13-2">&#8617;2</a> <a class="back" href="#cite-13-3">&#8617;3</a></li>
+    <li id="ref-14">Mogli. Message Segment Counter, Mogli SMS documentation. <a href="https://mogli-sms.document360.io/docs/message-segment-counter" target="_blank" rel="noopener noreferrer">https://mogli-sms.document360.io/docs/message-segment-counter</a> <a class="back" href="#cite-14-1">&#8617;1</a> <a class="back" href="#cite-14-2">&#8617;2</a></li>
+    <li id="ref-15">Salesforce Trailhead. Fix Issues Caused by a Null Value in a Flow, Flow Troubleshooting. <a href="https://trailhead.salesforce.com/content/learn/modules/flow-troubleshooting/fix-issues-caused-by-a-null-value-in-a-flow" target="_blank" rel="noopener noreferrer">https://trailhead.salesforce.com/content/learn/modules/flow-troubleshooting/fix-issues-caused-by-a-null-value-in-a-flow</a> <a class="back" href="#cite-15-1">&#8617;</a></li>
+    <li id="ref-16">Mogli. SMS Compliance, Mogli guide. <a href="https://guide.mogli.com/docs/how-to-avoid-sms-filtering" target="_blank" rel="noopener noreferrer">https://guide.mogli.com/docs/how-to-avoid-sms-filtering</a> <a class="back" href="#cite-16-1">&#8617;1</a> <a class="back" href="#cite-16-2">&#8617;2</a></li>
+    <li id="ref-17">Mogli. Obtaining Consent, Mogli SMS documentation. <a href="https://mogli-sms.document360.io/docs/obtaining-consent" target="_blank" rel="noopener noreferrer">https://mogli-sms.document360.io/docs/obtaining-consent</a> <a class="back" href="#cite-17-1">&#8617;1</a> <a class="back" href="#cite-17-2">&#8617;2</a> <a class="back" href="#cite-17-3">&#8617;3</a></li>
+    <li id="ref-18">Federal Communications Commission. Final rule on revoking consent to robocalls and robotexts, Federal Register vol. 89, no. 44 (March 5, 2024). <a href="https://www.govinfo.gov/content/pkg/FR-2024-03-05/html/2024-04587.htm" target="_blank" rel="noopener noreferrer">https://www.govinfo.gov/content/pkg/FR-2024-03-05/html/2024-04587.htm</a> <a class="back" href="#cite-18-1">&#8617;</a></li>
+    <li id="ref-19">Jon Loomer Digital. Exclusion-Only Custom Audiences. <a href="https://www.jonloomer.com/exclusion-only-custom-audiences/" target="_blank" rel="noopener noreferrer">https://www.jonloomer.com/exclusion-only-custom-audiences/</a> <a class="back" href="#cite-19-1">&#8617;</a></li>
+    <li id="ref-20">Meta for Developers. Custom Audience, Marketing API reference. <a href="https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/custom-audience" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/custom-audience</a> <a class="back" href="#cite-20-1">&#8617;</a></li>
+    <li id="ref-21">Google. Email sender guidelines, Gmail Help. <a href="https://support.google.com/mail/answer/81126" target="_blank" rel="noopener noreferrer">https://support.google.com/mail/answer/81126</a> <a class="back" href="#cite-21-1">&#8617;1</a> <a class="back" href="#cite-21-2">&#8617;2</a> <a class="back" href="#cite-21-3">&#8617;3</a> <a class="back" href="#cite-21-4">&#8617;4</a></li>
+    <li id="ref-22">Google. Email sender guidelines FAQ, Gmail Help. <a href="https://support.google.com/mail/answer/14229414" target="_blank" rel="noopener noreferrer">https://support.google.com/mail/answer/14229414</a> <a class="back" href="#cite-22-1">&#8617;</a></li>
+    <li id="ref-23">Google. Postmaster Tools dashboards, Gmail Help. <a href="https://support.google.com/mail/answer/14668346" target="_blank" rel="noopener noreferrer">https://support.google.com/mail/answer/14668346</a> <a class="back" href="#cite-23-1">&#8617;</a></li>
+    <li id="ref-24">Microsoft Learn. Ten-digit long code (10DLC) guidelines, Azure Communication Services. <a href="https://learn.microsoft.com/azure/communication-services/concepts/sms/ten-digit-long-code-guidelines" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/azure/communication-services/concepts/sms/ten-digit-long-code-guidelines</a> <a class="back" href="#cite-24-1">&#8617;1</a> <a class="back" href="#cite-24-2">&#8617;2</a></li>
+    <li id="ref-25">Mogli. 10DLC Registration, Mogli SMS documentation. <a href="https://mogli-sms.document360.io/docs/10dlc-registration" target="_blank" rel="noopener noreferrer">https://mogli-sms.document360.io/docs/10dlc-registration</a> <a class="back" href="#cite-25-1">&#8617;</a></li>
+    <li id="ref-26">Cooley LLP. FTC Issues New Advance Notice of Proposed Rulemaking on Negative Option Marketing. <a href="https://www.cooley.com/news/insight/2026/2026-03-19-ftc-issues-new-advance-notice-of-proposed-rulemaking-on-negative-option-marketing" target="_blank" rel="noopener noreferrer">https://www.cooley.com/news/insight/2026/2026-03-19-ftc-issues-new-advance-notice-of-proposed-rulemaking-on-negative-option-marketing</a> <a class="back" href="#cite-26-1">&#8617;</a></li>
+    <li id="ref-27">Jones Day. FTC Revives Click-to-Cancel Rule: New Risks for Subscription Businesses. <a href="https://www.jonesday.com/en/insights/2026/05/ftc-revives-clicktocancel-rule-new-risks-for-subscription-businesses" target="_blank" rel="noopener noreferrer">https://www.jonesday.com/en/insights/2026/05/ftc-revives-clicktocancel-rule-new-risks-for-subscription-businesses</a> <a class="back" href="#cite-27-1">&#8617;</a></li>
+    <li id="ref-28">Salesforce Developers. SetupAuditTrail, Object Reference. <a href="https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_setupaudittrail.htm" target="_blank" rel="noopener noreferrer">https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_setupaudittrail.htm</a> <a class="back" href="#cite-28-1">&#8617;</a></li>
+</ol>
 
   <div class="foot">
     <span>Molly E. Purcell-Weatherwalks · Marketing Operations &amp; CRM Analytics · linkedin.com/in/purcell-molly</span><br>
-    <span>Nightloom Sleep Co. is a fictional brand created for this portfolio exercise. It is not based on a real employer engagement, and no real customer or employer data appears anywhere on this page. Sweet Dreams, its features, and its subscription tiers are invented for this exercise. The Mogli-Pardot integration mechanics and Meta Customer List Custom Audience / exclusion-only audience behavior are grounded in each platform's own documented product behavior as of 2026. All contact volumes, match rates applied to this scenario, and KPI figures are illustrative and not real results.</span>
+    <span>Nightloom Sleep Co. is a fictional brand created for this portfolio exercise. It is not based on a real employer engagement, and no real customer or employer data appears anywhere on this page. Sweet Dreams, its features, and its subscription tiers are invented for this exercise. The Mogli-Pardot integration mechanics and Meta Customer File Custom Audience / exclusion-only audience behavior are grounded in each platform's own documented product behavior as of 2026. All contact volumes and KPI figures are illustrative and not real results.</span>
   </div>
 
 </main>
